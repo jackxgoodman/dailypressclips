@@ -1,0 +1,28 @@
+{
+  "email": {
+    "smtp_host": "smtp.gmail.com",
+    "smtp_port": 587,
+    "smtp_user": "you@gmail.com",
+    "smtp_password": "your-app-password",
+    "from_address": "you@gmail.com",
+    "to_addresses": [
+      "you@gmail.com"
+    ]
+  },
+  "news_api_key": "your-newsapi-key-here",
+  "topics": [
+    "artificial intelligence",
+    "climate change",
+    "US politics"
+  ],
+  "send_time": "07:00",
+  "timezone": "America/New_York",
+  "blacklist": [
+    "example-tabloid.com"
+  ],
+  "whitelist": [
+    "reuters.com",
+    "apnews.com"
+  ],
+  "max_articles_per_topic": 5
+}
