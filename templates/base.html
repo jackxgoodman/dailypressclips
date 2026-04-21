@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Daily Press Clips{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="{{ url_for('index') }}" class="site-logo">
+        <span class="logo-mark">&#9632;</span>
+        <span class="logo-text">Daily Press Clips</span>
+      </a>
+      <nav class="site-nav">
+        {% if session.get('is_admin') %}
+          <a href="{{ url_for('admin') }}" class="nav-link {% if request.endpoint == 'admin' %}active{% endif %}">Admin</a>
+          <a href="{{ url_for('admin_logout') }}" class="nav-link nav-link--subtle">Sign out</a>
+        {% else %}
+          <a href="{{ url_for('admin_login') }}" class="nav-link nav-link--subtle">Admin</a>
+        {% endif %}
+      </nav>
+    </div>
+    <div class="header-rule"></div>
+  </header>
+
+  <main class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Daily Press Clips</span>
+      <span class="footer-sep">&mdash;</span>
+      <span>Internal News Digest</span>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

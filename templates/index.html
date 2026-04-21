@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Daily Press Clips{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+  <section class="page-intro">
+    <div class="intro-inner">
+      <p class="intro-date"></p>
+      <h1 class="intro-headline">Today&rsquo;s Press Clips</h1>
+      <p class="intro-sub">
+        {% if buckets %}
+          {% set total_stories = namespace(n=0) %}
+          {% for b in buckets %}{% set total_stories.n = total_stories.n + b.stories|length %}{% endfor %}
+          {{ buckets|length }} topic bucket{{ 's' if buckets|length != 1 else '' }},
+          {{ total_stories.n }} stor{{ 'ies' if total_stories.n != 1 else 'y' }}
+        {% else %}
+          No buckets configured yet.
+        {% endif %}
+      </p>
+    </div>
+  </section>
+
+  {% if not buckets %}
+  <div class="empty-state">
+    <div class="empty-icon">&#9632;</div>
+    <h2 class="empty-title">No topics yet</h2>
+    <p class="empty-body">An administrator needs to create topic buckets before stories appear here.</p>
+    <a href="{{ url_for('admin_login') }}" class="btn btn--primary">Go to Admin</a>
+  </div>
+  {% else %}
+  <div class="buckets-list">
+    {% for bucket in buckets %}
+    <div class="bucket" id="bucket-{{ bucket.id }}">
+      <button
+        class="bucket-header"
+        aria-expanded="false"
+        aria-controls="bucket-body-{{ bucket.id }}"
+        data-bucket-id="{{ bucket.id }}"
+      >
+        <div class="bucket-header-left">
+          <span class="bucket-dot"></span>
+          <span class="bucket-name">{{ bucket.name }}</span>
+          {% if bucket.keywords %}
+            <span class="bucket-keywords">
+              {% for kw in bucket.keywords %}
+                <span class="keyword-pill">{{ kw }}</span>
+              {% endfor %}
+            </span>
+          {% endif %}
+        </div>
+        <div class="bucket-header-right">
+          <span class="story-count">
+            {{ bucket.stories|length }}
+            stor{{ 'ies' if bucket.stories|length != 1 else 'y' }}
+          </span>
+          <span class="expand-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+      </button>
+
+      <div class="bucket-body" id="bucket-body-{{ bucket.id }}" role="region">
+        {% if bucket.description %}
+          <p class="bucket-description">{{ bucket.description }}</p>
+        {% endif %}
+
+        {% if not bucket.stories %}
+          <p class="bucket-empty">No stories in this bucket yet.</p>
+        {% else %}
+          <ol class="stories-list">
+            {% for story in bucket.stories %}
+            <li class="story" id="story-{{ story.id }}">
+              <p class="story-summary">{{ story.summary }}</p>
+              <ul class="story-links">
+                {% for link in story.links %}
+                <li class="story-link-item">
+                  {% if link.source %}
+                    <span class="link-source">{{ link.source }}</span>
+                  {% endif %}
+                  <a
+                    href="{{ link.url }}"
+                    class="link-anchor"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >{{ link.title }}&thinsp;<svg class="link-ext" width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M2 9L9 2M9 2H4.5M9 2V6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                </li>
+                {% endfor %}
+              </ul>
+            </li>
+            {% endfor %}
+          </ol>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Inline date helper (Jinja doesn't expose today easily without a filter)
+  document.querySelectorAll('.intro-date').forEach(el => {
+    el.textContent = new Date().toLocaleDateString('en-US', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+  });
+</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

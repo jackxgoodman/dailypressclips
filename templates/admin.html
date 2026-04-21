@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% block title %}Admin — Daily Press Clips{% endblock %}
+
+{% block content %}
+<div class="page-wrap admin-page">
+
+  <section class="page-intro page-intro--admin">
+    <div class="intro-inner">
+      <h1 class="intro-headline">Admin Dashboard</h1>
+      <p class="intro-sub">Manage topic buckets and news stories.</p>
+    </div>
+  </section>
+
+  <div class="admin-layout">
+
+    <!-- ── Left panel: Buckets ─────────────────────────── -->
+    <aside class="admin-sidebar">
+      <div class="panel">
+        <h2 class="panel-title">Topic Buckets</h2>
+
+        <form class="create-form" id="create-bucket-form">
+          <div class="field-group">
+            <label class="field-label" for="bucket-name">Bucket Name</label>
+            <input class="field-input" type="text" id="bucket-name" name="name" placeholder="e.g. AI Policy" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="bucket-desc">Description <span class="field-optional">(optional)</span></label>
+            <input class="field-input" type="text" id="bucket-desc" name="description" placeholder="Brief description">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="keyword-input">Keywords / Topics</label>
+            <div class="tag-field">
+              <div class="tag-list" id="keyword-tags"></div>
+              <input
+                class="tag-input"
+                type="text"
+                id="keyword-input"
+                placeholder="Type a keyword and press Enter"
+              >
+            </div>
+            <p class="field-hint">Press Enter or comma to add a keyword.</p>
+          </div>
+          <button class="btn btn--primary btn--full" type="submit">Create Bucket</button>
+          <p class="form-feedback" id="bucket-feedback"></p>
+        </form>
+
+        <hr class="panel-divider">
+
+        <h3 class="panel-subtitle">Existing Buckets</h3>
+        {% if not buckets %}
+          <p class="panel-empty">No buckets created yet.</p>
+        {% else %}
+          <ul class="bucket-mgmt-list" id="bucket-mgmt-list">
+            {% for bucket in buckets %}
+            <li class="bucket-mgmt-item" id="bmgmt-{{ bucket.id }}" data-bucket-id="{{ bucket.id }}">
+              <div class="bucket-mgmt-info">
+                <span class="bucket-mgmt-name">{{ bucket.name }}</span>
+                {% if bucket.keywords %}
+                  <span class="bucket-mgmt-keywords">
+                    {% for kw in bucket.keywords %}{{ kw }}{% if not loop.last %}, {% endif %}{% endfor %}
+                  </span>
+                {% endif %}
+                <span class="bucket-mgmt-count">{{ bucket.stories|length }} stor{{ 'ies' if bucket.stories|length != 1 else 'y' }}</span>
+              </div>
+              <div class="bucket-mgmt-actions">
+                <button
+                  class="btn-icon btn-icon--edit"
+                  title="Edit bucket"
+                  onclick="editBucket({{ bucket.id }}, {{ bucket.name|tojson }}, {{ bucket.description|tojson }}, {{ bucket.keywords|tojson }})"
+                  aria-label="Edit {{ bucket.name }}"
+                >
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5l2 2L4 12H2v-2L9.5 2.5z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button
+                  class="btn-icon btn-icon--delete"
+                  title="Delete bucket"
+                  onclick="deleteBucket({{ bucket.id }}, {{ bucket.name|tojson }})"
+                  aria-label="Delete {{ bucket.name }}"
+                >
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 4h10M5 4V2.5h4V4M5.5 6.5v4M8.5 6.5v4M3 4l.8 7.2a1 1 0 001 .8h4.4a1 1 0 001-.8L11 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </aside>
+
+    <!-- ── Right panel: Stories ────────────────────────── -->
+    <section class="admin-main">
+      <div class="panel">
+        <h2 class="panel-title">Add Story</h2>
+
+        <form class="create-form" id="create-story-form">
+          <div class="field-group">
+            <label class="field-label" for="story-bucket">Topic Bucket</label>
+            <select class="field-input field-select" id="story-bucket" name="bucket_id" required>
+              <option value="">— Select a bucket —</option>
+              {% for bucket in buckets %}
+                <option value="{{ bucket.id }}">{{ bucket.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="story-summary">Summary <span class="field-hint-inline">(1–2 sentences)</span></label>
+            <textarea
+              class="field-input field-textarea"
+              id="story-summary"
+              name="summary"
+              rows="3"
+              placeholder="Briefly describe what happened and why it matters."
+              required
+            ></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">News Coverage Links <span class="field-hint-inline">(2–4 links)</span></label>
+            <div id="links-container">
+              <!-- Link rows injected by JS -->
+            </div>
+            <button class="btn btn--ghost btn--sm" type="button" id="add-link-btn">+ Add another link</button>
+          </div>
+
+          <button class="btn btn--primary" type="submit">Add Story</button>
+          <p class="form-feedback" id="story-feedback"></p>
+        </form>
+      </div>
+
+      <!-- Stories list per bucket -->
+      <div class="panel panel--stories" id="stories-panel">
+        <div class="panel-title-row">
+          <h2 class="panel-title">Stories</h2>
+          <select class="field-input field-select field-select--sm" id="filter-bucket">
+            <option value="">All buckets</option>
+            {% for bucket in buckets %}
+              <option value="{{ bucket.id }}">{{ bucket.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div id="stories-list">
+          {% for bucket in buckets %}
+            {% for story in bucket.stories %}
+            <div class="admin-story" data-bucket-id="{{ bucket.id }}" data-story-id="{{ story.id }}">
+              <div class="admin-story-meta">
+                <span class="admin-story-bucket">{{ bucket.name }}</span>
+              </div>
+              <p class="admin-story-summary">{{ story.summary }}</p>
+              <ul class="admin-story-links">
+                {% for link in story.links %}
+                  <li><span class="link-source">{{ link.source or '' }}</span>
+                    <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.title }}</a>
+                  </li>
+                {% endfor %}
+              </ul>
+              <button
+                class="btn btn--danger btn--sm"
+                onclick="deleteStory({{ story.id }})"
+              >Delete</button>
+            </div>
+            {% endfor %}
+          {% else %}
+          <p class="panel-empty">No stories yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /.admin-layout -->
+
+</div><!-- /.page-wrap -->
+
+<!-- Edit Bucket Modal -->
+<div class="modal-backdrop" id="edit-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">Edit Bucket</h2>
+      <button class="modal-close" onclick="closeEditModal()" aria-label="Close">&times;</button>
+    </div>
+    <form class="create-form" id="edit-bucket-form">
+      <input type="hidden" id="edit-bucket-id">
+      <div class="field-group">
+        <label class="field-label" for="edit-bucket-name">Bucket Name</label>
+        <input class="field-input" type="text" id="edit-bucket-name" required>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="edit-bucket-desc">Description</label>
+        <input class="field-input" type="text" id="edit-bucket-desc">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="edit-keyword-input">Keywords</label>
+        <div class="tag-field">
+          <div class="tag-list" id="edit-keyword-tags"></div>
+          <input class="tag-input" type="text" id="edit-keyword-input" placeholder="Type and press Enter">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn--ghost" type="button" onclick="closeEditModal()">Cancel</button>
+        <button class="btn btn--primary" type="submit">Save Changes</button>
+      </div>
+      <p class="form-feedback" id="edit-feedback"></p>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

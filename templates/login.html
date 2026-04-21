@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login — Daily Press Clips{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1 class="auth-title">Administrator Access</h1>
+      <p class="auth-sub">Enter your password to manage buckets and stories.</p>
+    </div>
+    <form class="auth-form" method="POST" action="{{ url_for('admin_login') }}">
+      {% if error %}
+        <p class="auth-error">{{ error }}</p>
+      {% endif %}
+      <div class="field-group">
+        <label class="field-label" for="password">Password</label>
+        <input
+          class="field-input"
+          type="password"
+          id="password"
+          name="password"
+          autocomplete="current-password"
+          autofocus
+          required
+        >
+      </div>
+      <button class="btn btn--primary btn--full" type="submit">Sign In</button>
+    </form>
+    <p class="auth-back"><a href="{{ url_for('index') }}">&larr; Back to Press Clips</a></p>
+  </div>
+</div>
+{% endblock %}
