@@ -1,29 +1,30 @@
 /* ═══════════════════════════════════════════════════════════════
    Daily Press Clips — Stylesheet
-   Palette: deep navy / warm gold / clean white
+   Palette: Lewis-Burke purple / charcoal / clean white
    ═══════════════════════════════════════════════════════════════ */
 
 /* ── Custom properties ─────────────────────────────────────────── */
 :root {
-  --navy:         #1C2D54;
-  --navy-dark:    #131F3B;
-  --navy-mid:     #243669;
-  --navy-light:   #2E4480;
-  --gold:         #B8872A;
-  --gold-light:   #D4A84B;
-  --gold-rule:    #C4981D;
+  /* Lewis-Burke brand purple (#7B2D8B from logo arc) */
+  --navy:         #5A1A6E;   /* dark purple — buttons, bucket dots */
+  --navy-dark:    #1C082A;   /* near-black purple — header bg     */
+  --navy-mid:     #7B2D8B;   /* Lewis-Burke purple — primary accent */
+  --navy-light:   #9E45AE;   /* lighter purple — hover states      */
+  --gold:         #7B2D8B;   /* accent = same Lewis-Burke purple   */
+  --gold-light:   #C090D5;   /* soft purple highlight              */
+  --gold-rule:    #7B2D8B;   /* header rule                        */
 
-  --bg:           #F3F5F9;
+  --bg:           #F8F6FA;   /* barely-there purple tint           */
   --bg-card:      #FFFFFF;
-  --bg-hover:     #EEF1F8;
+  --bg-hover:     #F1EAF6;   /* light purple hover                 */
 
-  --text-dark:    #1A2235;
-  --text-mid:     #3D4F72;
-  --text-light:   #7A8BAD;
+  --text-dark:    #2A2A2A;   /* near-black (neutral, like logo text) */
+  --text-mid:     #4A4A4A;   /* charcoal — matches logo letterforms  */
+  --text-light:   #8A8A9A;   /* mid-gray                           */
   --text-inverse: #FFFFFF;
 
-  --border:       #D4DCE9;
-  --border-light: #E8EDF5;
+  --border:       #DDD0E8;   /* purple-tinted border               */
+  --border-light: #EDE5F5;   /* very light purple border           */
 
   --red:          #C0392B;
   --red-light:    #FDECEA;
@@ -119,7 +120,7 @@ input, textarea, select { font-family: inherit; }
 .nav-link--subtle:hover { color: rgba(255,255,255,.75); background: transparent; }
 .header-rule {
   height: 3px;
-  background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 50%, transparent 100%);
+  background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 60%, transparent 100%);
 }
 
 /* ── Layout ────────────────────────────────────────────────────── */
